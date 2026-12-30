@@ -1,57 +1,115 @@
 package edu.skku.map.pa2
 
-import android.content.Intent
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.ListView
+import android.widget.NumberPicker
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 class MainActivity2 : AppCompatActivity() {
 
-    companion object{
-        const val EXT_ID = "extra_key_user"
-    }
+    private lateinit var restaurants: List<Restaurant>
+    private lateinit var adapter: ArrayAdapter<Reservation>
+    private lateinit var file: File
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main2)
-        val user = intent.getStringExtra(MainActivity.EXT_ID)
 
-        val text1 = findViewById<TextView>(R.id.textView1)
-        text1.setText("User ID: $user")
-        var img1 = findViewById<ImageView>(R.id.imageView)
-        img1.setImageResource(R.drawable.food)
+        val userId = intent.getStringExtra(MainActivity.EXT_ID)
+        findViewById<TextView>(R.id.textView1).text = getString(R.string.user_id, userId)
+        findViewById<ImageView>(R.id.imageView).setImageResource(R.drawable.food)
 
-        val btn = findViewById<Button>(R.id.button)
+        restaurants = assets.open("restaurant_info.json").reader()
+            .use { Gson().fromJson(it, Array<Restaurant>::class.java) }.toList()
+        val user = assets.open("user_info.json").reader()
+            .use { Gson().fromJson(it, Array<User>::class.java) }.first { it.id == userId }
 
-        val inputStream = applicationContext.assets.open("user_info.json")
-        val text = inputStream.readBytes().toString(Charsets.UTF_8)
-        val typeToken = object : TypeToken<List<DataModel>>() {}.type
-        val InfoUser = Gson().fromJson<List<DataModel>>(text, typeToken)
-        val matchingUser = InfoUser.find { it.id == user}
-
-        if (matchingUser != null) {
-
+        // the assets are read-only, so the full list is saved here after the first booking
+        file = File(filesDir, "reservations_${user.id}.json")
+        val saved = if (file.exists()) {
+            Gson().fromJson(file.readText(), Array<Reservation>::class.java).toList()
         } else {
-
+            user.reserved
         }
 
-
-
-
-
-        btn.setOnClickListener {
-//
-  //          val intent = Intent(this, MainActivity3::class.java).apply {
-    //            putExtra(EXT_NAME, name)
-       //         putExtra(EXT_SID, age)
-         //   }
-           // startActivity(intent)
+        adapter = object : ArrayAdapter<Reservation>(this, R.layout.reserve_layout, saved.toMutableList()) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val row = convertView ?: layoutInflater.inflate(R.layout.reserve_layout, parent, false)
+                val reservation = getItem(position)!!
+                row.findViewById<TextView>(R.id.RestaurantName).text =
+                    restaurants.find { it.id == reservation.restaurantId }?.name
+                row.findViewById<TextView>(R.id.NumberPeople).text =
+                    resources.getQuantityString(R.plurals.people, reservation.people, reservation.people)
+                row.findViewById<TextView>(R.id.TimeReserve).text =
+                    getString(R.string.date_time, reservation.date, reservation.time)
+                return row
+            }
         }
+        val list = findViewById<ListView>(R.id.listview)
+        list.adapter = adapter
+        list.emptyView = findViewById(R.id.empty)
+        findViewById<Button>(R.id.button).setOnClickListener { chooseRestaurant() }
+    }
 
+    private fun chooseRestaurant() {
+        AlertDialog.Builder(this)
+            .setTitle("Choose a restaurant")
+            .setItems(restaurants.map { it.name }.toTypedArray()) { _, index -> chooseDate(restaurants[index]) }
+            .show()
+    }
+
+    private fun chooseDate(restaurant: Restaurant) {
+        val today = LocalDate.now()
+        val dialog = DatePickerDialog(this, { _, year, month, day ->
+            chooseTime(restaurant, LocalDate.of(year, month + 1, day))
+        }, today.year, today.monthValue - 1, today.dayOfMonth)
+        dialog.datePicker.minDate = System.currentTimeMillis()
+        dialog.show()
+    }
+
+    private fun chooseTime(restaurant: Restaurant, date: LocalDate) {
+        TimePickerDialog(this, { _, hour, minute ->
+            val time = LocalTime.of(hour, minute)
+            val problem = restaurant.problemWith(date, time, LocalDateTime.now())
+            if (problem == null) {
+                choosePeople(restaurant, date, time)
+            } else {
+                Toast.makeText(this, problem, Toast.LENGTH_LONG).show()
+                chooseTime(restaurant, date)
+            }
+        }, 18, 0, true).show()
+    }
+
+    private fun choosePeople(restaurant: Restaurant, date: LocalDate, time: LocalTime) {
+        val picker = NumberPicker(this).apply {
+            minValue = 1
+            maxValue = 20
+            value = 2
+        }
+        AlertDialog.Builder(this)
+            .setTitle("How many people?")
+            .setView(picker)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Reserve") { _, _ ->
+                picker.clearFocus() // keeps a number that was typed instead of scrolled
+                adapter.add(Reservation(restaurant.id, picker.value, date.toString(), time.toString()))
+                file.writeText(Gson().toJson(List(adapter.count) { adapter.getItem(it) }))
+            }
+            .show()
     }
 }

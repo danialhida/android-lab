@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">PA2</string>
+    <string name="user_id">User ID: %1$s</string>
+    <string name="date_time">%1$s %2$s</string>
+    <string name="no_reservations">No reservations yet</string>
+    <plurals name="people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
 </resources>
