@@ -1,0 +1,20 @@
+[
+  {
+    "id": "skku",
+    "passwd": "1234",
+    "info": {
+      "name": "James",
+      "age": 25,
+      "gender": "male"
+    }
+  },
+  {
+    "id": "agent1",
+    "passwd": "asdf",
+    "info": {
+      "name": "Catherine",
+      "age": 20,
+      "gender": "female"
+    }
+  }
+]
