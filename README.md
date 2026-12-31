@@ -21,6 +21,7 @@ The first commit is the work as handed in, except for the food and moon pictures
 |---|---|---|
 | Moon | The phase was wrong for most dates, because the year was ignored | It counts from a known new moon, and is tested against five eclipses |
 | Moon | You had to create an account or use Facebook just to look at the moon, and passwords were saved as plain text | Accounts and Facebook login are removed, so nothing personal is stored |
+| Moon | An impossible date left the previous moon on screen, and rotating the phone lost the moon | The date box says what is wrong and no moon is shown; rotating keeps the right one |
 | Moon | Six libraries were included but never used | Removed |
 | Reservation | Only the login worked: the list was empty and the button did nothing | Reservations are listed, and booking works and is saved |
 | Reservation | The saved reservations could not be read | The data model matches the file |

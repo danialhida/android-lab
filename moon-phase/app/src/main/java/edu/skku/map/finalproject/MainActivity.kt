@@ -6,6 +6,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.textfield.TextInputLayout
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
@@ -17,23 +18,32 @@ class MainActivity : AppCompatActivity() {
 
         val dateInput = findViewById<EditText>(R.id.dateInput)
         findViewById<Button>(R.id.searchButton).setOnClickListener {
-            try {
-                show(LocalDate.parse(dateInput.text.toString().trim()))
+            val date = try {
+                LocalDate.parse(dateInput.text.toString().trim())
             } catch (e: DateTimeParseException) {
-                dateInput.error = "Enter a real date such as 2024-04-08"
+                null
             }
+            findViewById<TextInputLayout>(R.id.dateLayout).error =
+                if (date == null) "Enter a real date such as 2024-04-08" else null
+            show(date)
         }
 
         if (savedInstanceState == null) dateInput.setText(LocalDate.now().toString())
-        findViewById<Button>(R.id.searchButton).performClick() // start with a moon on screen
     }
 
-    private fun show(date: LocalDate) {
-        val phase = MoonPhase.on(date)
-        findViewById<TextView>(R.id.textView).text = phase.label
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        // start with a moon on screen; after a rotation the typed date is only back by now
+        findViewById<Button>(R.id.searchButton).performClick()
+    }
+
+    /** Shows no moon when there is no valid date. */
+    private fun show(date: LocalDate?) {
+        val phase = date?.let(MoonPhase::on)
+        findViewById<TextView>(R.id.textView).text = phase?.label
         findViewById<ImageView>(R.id.imageView).apply {
-            setImageResource(phase.drawable)
-            contentDescription = phase.label
+            setImageResource(phase?.drawable ?: 0)
+            contentDescription = phase?.label
         }
     }
 }
