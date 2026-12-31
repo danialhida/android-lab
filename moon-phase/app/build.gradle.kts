@@ -1,13 +1,6 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlinAndroid)
-}
-
-// Facebook login is optional. Put facebookAppId and facebookClientToken in local.properties to turn it on.
-val localProperties = Properties().apply {
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -20,11 +13,6 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
-
-        val facebookAppId = localProperties.getProperty("facebookAppId", "0")
-        resValue("string", "facebook_app_id", facebookAppId)
-        resValue("string", "fb_login_protocol_scheme", "fb$facebookAppId")
-        resValue("string", "facebook_client_token", localProperties.getProperty("facebookClientToken", "0"))
     }
 
     buildTypes {
@@ -46,8 +34,6 @@ android {
 }
 
 dependencies {
-    implementation("com.facebook.android:facebook-login:16.3.0")
-    implementation("com.google.code.gson:gson:2.10.1")
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     testImplementation(libs.junit)
