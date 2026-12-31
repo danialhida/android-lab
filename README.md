@@ -17,7 +17,7 @@ Facebook login in the moon app is hidden unless you add `facebookAppId` and `fac
 
 ## What I fixed after submitting
 
-The first commit is the work as handed in. Later ones fix these problems:
+The first commit is the work as handed in, except for the food and moon pictures: they were replaced with new drawings in every version, because the source of the old ones was unknown. Later commits fix these problems:
 
 | App | Problem | Fix |
 |---|---|---|
@@ -27,6 +27,7 @@ The first commit is the work as handed in. Later ones fix these problems:
 | Moon | Six libraries were included but never used | Removed |
 | Reservation | Only the login worked: the list was empty and the button did nothing | Reservations are listed, and booking works and is saved |
 | Reservation | The saved reservations could not be read | The data model matches the file |
+| Reservation | After 18:00 the suggested time had already passed, so the clock kept coming back | Evening bookings start with tomorrow |
 | Both | Passwords were visible while typing | They are hidden |
 | Both | Fields and buttons were uneven, and the moon was a small off-centre picture | New screens with one style per app, and today's moon shows at the start |
 

@@ -74,10 +74,10 @@ class MainActivity2 : AppCompatActivity() {
     }
 
     private fun chooseDate(restaurant: Restaurant) {
-        val today = LocalDate.now()
+        val first = LocalDateTime.now().plusHours(6).toLocalDate() // from 18:00 on, start with tomorrow
         val dialog = DatePickerDialog(this, { _, year, month, day ->
             chooseTime(restaurant, LocalDate.of(year, month + 1, day))
-        }, today.year, today.monthValue - 1, today.dayOfMonth)
+        }, first.year, first.monthValue - 1, first.dayOfMonth)
         dialog.datePicker.minDate = System.currentTimeMillis()
         dialog.show()
     }
