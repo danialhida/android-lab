@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="purple">#6750A4</color>
+    <color name="primary">#F0DFA8</color>
+    <color name="on_primary">#1B2326</color>
+    <!-- the same colour as the moon pictures -->
+    <color name="page">#1B2326</color>
+    <color name="text">#EDF1F2</color>
+    <color name="text_secondary">#AEBBC0</color>
 </resources>

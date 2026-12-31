@@ -18,15 +18,22 @@ class SecondActivity : AppCompatActivity() {
         val dateInput = findViewById<EditText>(R.id.dateInput)
         findViewById<Button>(R.id.searchButton).setOnClickListener {
             try {
-                val phase = MoonPhase.on(LocalDate.parse(dateInput.text.toString().trim()))
-                findViewById<TextView>(R.id.textView).text = getString(R.string.moon_phase, phase.label)
-                findViewById<ImageView>(R.id.imageView).apply {
-                    setImageResource(phase.drawable)
-                    contentDescription = phase.label
-                }
+                show(LocalDate.parse(dateInput.text.toString().trim()))
             } catch (e: DateTimeParseException) {
                 dateInput.error = "Enter a real date such as 2024-04-08"
             }
+        }
+
+        if (savedInstanceState == null) dateInput.setText(LocalDate.now().toString())
+        findViewById<Button>(R.id.searchButton).performClick() // start with a moon on screen
+    }
+
+    private fun show(date: LocalDate) {
+        val phase = MoonPhase.on(date)
+        findViewById<TextView>(R.id.textView).text = phase.label
+        findViewById<ImageView>(R.id.imageView).apply {
+            setImageResource(phase.drawable)
+            contentDescription = phase.label
         }
     }
 }

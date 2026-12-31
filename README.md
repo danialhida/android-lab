@@ -5,6 +5,8 @@ Two Kotlin apps from a university mobile programming course, later reviewed and 
 - **moon-phase**: sign up, log in, enter a date and see the phase of the moon.
 - **restaurant-reservation**: log in, see your reservations and book a table.
 
+![The moon app and the reservation app](docs/screens.png)
+
 ## Run it
 
 Open either folder in Android Studio, or run `gradlew testDebugUnitTest assembleDebug` inside it. Both need Android 10 or newer.
@@ -15,7 +17,7 @@ Facebook login in the moon app is hidden unless you add `facebookAppId` and `fac
 
 ## What I fixed after submitting
 
-The first commit is the work as handed in. The next one fixes these problems:
+The first commit is the work as handed in. Later ones fix these problems:
 
 | App | Problem | Fix |
 |---|---|---|
@@ -26,6 +28,7 @@ The first commit is the work as handed in. The next one fixes these problems:
 | Reservation | Only the login worked: the list was empty and the button did nothing | Reservations are listed, and booking works and is saved |
 | Reservation | The saved reservations could not be read | The data model matches the file |
 | Both | Passwords were visible while typing | They are hidden |
+| Both | Fields and buttons were uneven, and the moon was a small off-centre picture | New screens with one style per app, and today's moon shows at the start |
 
 ## Limits
 
